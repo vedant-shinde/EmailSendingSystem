@@ -1,0 +1,106 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Index</title>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-lite.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $("#Email").click(function () {
+
+                $("#did").empty().append("<option value='0'>Select Name</option>");
+
+                $.ajax({
+                    type: "GET",
+                    url: "/EmailSendCtrl/EmailNames",
+                    dataType: "json",
+                    success: function (result) {
+                        $.each(result, function () {
+                            $("#did").append($("<option></option>").val(this["Id"]).html(this["Sname"]));
+                        });
+
+                        $("#drp").show();
+                    }
+                });
+            });
+
+            $("#did").change(function () {
+                var id = $("#did").val();
+
+                if (id == "0") {
+                    $("#emailshow").val("");
+                    $("#mailSection").hide();
+                    return;
+                }
+                $.ajax({
+                    type: "GET",
+                    url: "/EmailSendCtrl/GetEmailById?id=" + id,
+                    dataType: "json",
+                    success: function (result) {
+                        $("#emailshow").val(result);
+                        $("#mailSection").show();
+                    }
+                });
+            });
+
+            $("#sendbtn").click(function () {
+                $.ajax({
+                    type: "POST",
+                    url: "/EmailSendCtrl/SendEmail",
+                    data: {
+                        id: $("#did").val(),
+                        subject: $("#subject").val(),
+                        body: $('#body').summernote('code')
+                    },
+                    success: function (result) {
+                        alert(result);
+                        $("#subject").val("");
+                        $('#body').summernote('reset');
+                    }
+                });
+            });
+
+
+            $('#body').summernote({
+                height: 200
+            });
+        });
+    </script>
+</head>
+<body>
+    <div>
+        <input type="button" id="Email" value="Email" />
+        <br /><br />
+
+        <div id="drp">
+            Select Name
+            <select id="did">
+                <option value="0">Select Name</option>
+            </select>
+            <br /><br />
+
+            EmailId <input type="text" id="emailshow" readonly />
+            <br /><br />
+
+             <div id="mailSection">
+             MailSubject <input type="text" id="subject" />
+             <br /><br />
+
+             MailBody <textarea id="body" rows="5" cols="40"></textarea>
+             <br /><br />
+
+              <input type="button" id="sendbtn" value="Send" />
+
+             </div>
+        </div>
+    </div>
+</body>
+</html>
